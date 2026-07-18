@@ -66,6 +66,8 @@ copy_files() {
 install_security_tools() {
     info "安装安全工具..."
     
+    mkdir -p "$SECBOX_DIR/tools"
+    
     local tools=(
         "https://github.com/sqlmapproject/sqlmap.git"
         "https://github.com/danielmiessler/SecLists.git"
@@ -73,22 +75,39 @@ install_security_tools() {
         "https://github.com/s0md3v/Photon.git"
     )
     
-    for tool_url in "${tools[@]}"; do
-        local tool_name=$(basename "$tool_url" .git)
-        info "克隆 $tool_name..."
-        git clone "$tool_url" "$SECBOX_DIR/tools/$tool_name" 2>/dev/null || warn "$tool_name 已存在"
-    done
+    local network_available=1
     
-    info "安全工具安装完成"
+    timeout 5 git ls-remote --exit-code https://github.com/ 2>/dev/null || network_available=0
+    
+    if [ "$network_available" -eq 1 ]; then
+        for tool_url in "${tools[@]}"; do
+            local tool_name=$(basename "$tool_url" .git)
+            info "克隆 $tool_name..."
+            git clone "$tool_url" "$SECBOX_DIR/tools/$tool_name" 2>/dev/null || warn "$tool_name 已存在"
+        done
+        info "安全工具安装完成"
+    else
+        warn "网络不可用，跳过安全工具安装"
+        warn "离线模式下，内置扫描引擎仍可正常使用"
+        warn "联网后可手动安装: git clone https://github.com/sqlmapproject/sqlmap.git tools/sqlmap"
+    fi
 }
 
 install_node_modules() {
     info "安装 NodeJS 模块..."
     
-    npm install -g wechaty
-    npm install -g qrcode-terminal
+    local network_available=1
+    timeout 5 npm view wechaty version 2>/dev/null || network_available=0
     
-    info "NodeJS 模块安装完成"
+    if [ "$network_available" -eq 1 ]; then
+        npm install -g wechaty 2>/dev/null || warn "wechaty 安装失败"
+        npm install -g qrcode-terminal 2>/dev/null || warn "qrcode-terminal 安装失败"
+        info "NodeJS 模块安装完成"
+    else
+        warn "网络不可用，跳过 NodeJS 模块安装"
+        warn "离线模式下，机器人功能不可用"
+        warn "联网后可手动安装: npm install -g wechaty qrcode-terminal"
+    fi
 }
 
 setup_bashrc() {

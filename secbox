@@ -117,11 +117,34 @@ run_quiz() {
 
 show_tools() {
     info "已安装工具列表:"
-    if [ -d "$SECBOX_DIR/tools/" ]; then
+    
+    mkdir -p "$SECBOX_DIR/tools"
+    
+    local has_tools=$(ls -A "$SECBOX_DIR/tools/" 2>/dev/null | wc -l)
+    
+    if [ "$has_tools" -gt 0 ]; then
         ls -la "$SECBOX_DIR/tools/"
     else
-        warn "工具目录不存在: $SECBOX_DIR/tools/"
-        warn "请运行 install.sh 安装工具"
+        warn "工具目录为空"
+        echo ""
+        echo "内置工具:"
+        echo "  - 端口扫描器 (port_scanner.py)"
+        echo "  - 主机存活扫描器 (host_scanner.py)"
+        echo "  - 子域名扫描器 (subdomain_scanner.py)"
+        echo "  - 目录扫描器 (directory_scanner.py)"
+        echo "  - SQL注入检测 (sql_injection.py)"
+        echo "  - XSS检测 (xss_scanner.py)"
+        echo "  - 文件上传检测 (file_upload.py)"
+        echo ""
+        echo "可选外部工具（需联网安装）:"
+        echo "  - sqlmap (SQL注入工具)"
+        echo "  - SecLists (字典库)"
+        echo "  - Interlace (扫描框架)"
+        echo "  - Photon (爬虫工具)"
+        echo ""
+        echo "安装方法:"
+        echo "  bash install.sh"
+        echo "  或手动: git clone https://github.com/sqlmapproject/sqlmap.git tools/sqlmap"
     fi
 }
 
