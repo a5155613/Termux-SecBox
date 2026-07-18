@@ -1,0 +1,23 @@
+{
+  "name": "wechat-sec-bot",
+  "version": "1.0.0",
+  "description": "Termux-SecBox 微信安全机器人 - HTTP API模式",
+  "main": "bot_core.js",
+  "scripts": {
+    "start": "node bot_core.js",
+    "start:bg": "nohup node bot_core.js > bot.log 2>&1 &",
+    "status": "curl -s http://localhost:8787/status",
+    "test": "node --check bot_core.js"
+  },
+  "keywords": [
+    "security",
+    "bot",
+    "termux",
+    "penetration"
+  ],
+  "author": "Termux-SecBox",
+  "license": "MIT",
+  "engines": {
+    "node": ">=12.0.0"
+  }
+}

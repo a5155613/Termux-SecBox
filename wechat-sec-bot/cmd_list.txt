@@ -1,0 +1,89 @@
+=========================================
+        微信安全机器人命令列表
+        [HTTP API模式 - 适配安卓ARM]
+=========================================
+
+兼容说明:
+==========
+由于安卓ARM架构限制，原版matrix加密库无法运行，本机器人采用HTTP API模式。
+用户需通过HTTP客户端(如curl、浏览器、HTTP调试工具)发送命令。
+
+保留功能:
+  • 扫描完成推送漏洞报告
+  • 漏洞定时预警
+  • 查询离线题库
+
+删减功能(标注限制):
+  • 完整微信登录聊天功能 - 安卓ARM架构不支持matrix加密库
+
+HTTP接口:
+==========
+GET  /status           - 检查机器人状态
+GET  /assets           - 获取资产列表
+GET  /knowledge?q=xxx  - 查询知识库
+POST /command          - 执行命令
+    Body: {"text": "命令内容"}
+
+核心命令:
+==========
+🔍 扫描命令:
+  scan url=xxx       - 启动目标站点漏洞扫描
+                       示例: scan url=http://example.com
+
+📋 资产查询:
+  asset list         - 查看已扫描资产列表
+
+📚 知识查询:
+  owasp [关键词]     - 查询OWASP漏洞原理与防御方案
+                       示例: owasp sql注入
+                       示例: owasp xss
+
+💡 其他命令:
+  help / 菜单        - 显示帮助信息
+  ping               - 测试机器人状态
+
+使用示例(curl):
+===============
+# 检查状态
+curl http://localhost:8787/status
+
+# 获取资产列表
+curl http://localhost:8787/assets
+
+# 查询知识库
+curl "http://localhost:8787/knowledge?q=sql注入"
+
+# 执行扫描命令
+curl -X POST http://localhost:8787/command \
+  -H "Content-Type: application/json" \
+  -d '{"text": "scan url=http://example.com"}'
+
+# 查询漏洞知识
+curl -X POST http://localhost:8787/command \
+  -H "Content-Type: application/json" \
+  -d '{"text": "owasp sql注入"}'
+
+后台保活建议:
+==============
+1. 使用内存优化脚本:
+   bash scripts/memory_opt.sh
+
+2. 启动命令:
+   nohup node bot_core.js > bot.log 2>&1 &
+
+3. 查看日志:
+   tail -f bot.log
+
+4. 重启命令:
+   pkill -f "node bot_core.js"
+   nohup node bot_core.js > bot.log 2>&1 &
+
+注意事项:
+==========
+1. 命令不区分大小写
+2. 扫描命令需要网络连接
+3. 建议在Termux中使用nohup后台运行
+4. 低内存手机建议关闭其他后台应用
+5. 扫描完成后报告保存在 scanner/reports/ 目录
+
+=========================================

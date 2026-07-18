@@ -1,0 +1,116 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+set -e
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m'
+
+SECBOX_DIR="$HOME/SecBox"
+
+info() { echo -e "${GREEN}[*]${NC} $1"; }
+warn() { echo -e "${YELLOW}[!]${NC} $1"; }
+
+show_help() {
+    echo "========================================="
+    echo "      Termux-SecBox 工具箱"
+    echo "========================================="
+    echo ""
+    echo "用法: secbox [选项]"
+    echo ""
+    echo "选项:"
+    echo "  scan          启动渗透扫描模块"
+    echo "  robot         启动微信安全机器人"
+    echo "  calc          启动网安计算器"
+    echo "  quiz          启动学习题库"
+    echo "  tools         查看已安装工具"
+    echo "  mode          切换完整/精简模式"
+    echo "  status        查看系统状态"
+    echo "  help          显示帮助信息"
+    echo ""
+}
+
+run_scan() {
+    info "启动渗透扫描模块..."
+    python "$SECBOX_DIR/scanner/main.py"
+}
+
+run_robot() {
+    info "启动微信安全机器人..."
+    cd "$SECBOX_DIR/wechat-sec-bot" && node bot_core.js
+}
+
+run_calc() {
+    info "启动网安计算器..."
+    python "$SECBOX_DIR/scanner/utils/encoding_utils.py"
+    python "$SECBOX_DIR/scanner/utils/network_utils.py"
+}
+
+run_quiz() {
+    info "启动学习题库..."
+    python "$SECBOX_DIR/python/quiz.py"
+}
+
+show_tools() {
+    info "已安装工具列表:"
+    ls -la "$SECBOX_DIR/tools/"
+}
+
+switch_mode() {
+    info "模式切换..."
+    bash "$SECBOX_DIR/scripts/memory_opt.sh"
+}
+
+show_status() {
+    info "系统状态:"
+    echo ""
+    echo "内存使用:"
+    free -m
+    echo ""
+    echo "CPU 使用:"
+    top -bn1 | head -20
+    echo ""
+    echo "网络状态:"
+    ifconfig | head -20
+}
+
+main() {
+    if [ $# -eq 0 ]; then
+        show_help
+        return
+    fi
+    
+    case "$1" in
+        scan)
+            run_scan
+            ;;
+        robot)
+            run_robot
+            ;;
+        calc)
+            run_calc
+            ;;
+        quiz)
+            run_quiz
+            ;;
+        tools)
+            show_tools
+            ;;
+        mode)
+            switch_mode
+            ;;
+        status)
+            show_status
+            ;;
+        help)
+            show_help
+            ;;
+        *)
+            warn "未知选项: $1"
+            show_help
+            ;;
+    esac
+}
+
+main "$@"

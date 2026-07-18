@@ -1,0 +1,33 @@
+{
+    "mode": "auto",
+    "threads": {
+        "port_scan": 10,
+        "vuln_scan": 5,
+        "asset_scan": 15
+    },
+    "timeout": {
+        "port_scan": 1,
+        "http_request": 5,
+        "dns_lookup": 3
+    },
+    "output": {
+        "format": "text",
+        "directory": "./results"
+    },
+    "database": {
+        "host": "127.0.0.1",
+        "port": 3306,
+        "user": "root",
+        "password": "",
+        "name": "secbox"
+    },
+    "wechat": {
+        "enabled": true,
+        "auto_reply": true,
+        "alert_keywords": ["sql注入", "xss", "csrf", "漏洞", "攻击"]
+    },
+    "memory": {
+        "max_usage": "512M",
+        "auto_optimize": true
+    }
+}

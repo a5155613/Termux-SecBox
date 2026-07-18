@@ -1,0 +1,12 @@
+{
+    "enabled": true,
+    "auto_reply": true,
+    "alert_keywords": ["sql注入", "xss", "csrf", "漏洞", "攻击"],
+    "admin_users": [],
+    "blacklist_users": [],
+    "log_level": "info",
+    "alert_severity": ["高危", "中危", "低危"],
+    "auto_update": false,
+    "message_timeout": 5000,
+    "max_messages_per_minute": 60
+}
