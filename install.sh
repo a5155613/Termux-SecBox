@@ -42,6 +42,7 @@ create_project_structure() {
     mkdir -p "$SECBOX_DIR/config"
     mkdir -p "$SECBOX_DIR/data/db"
     mkdir -p "$SECBOX_DIR/tools"
+    mkdir -p "$SECBOX_DIR/python"
     
     info "项目结构创建完成"
 }
@@ -49,16 +50,17 @@ create_project_structure() {
 copy_files() {
     info "复制项目文件..."
     
-    cp -r "$SCRIPT_DIR/scripts/"* "$SECBOX_DIR/scripts/"
-    cp -r "$SCRIPT_DIR/scanner/"* "$SECBOX_DIR/scanner/"
-    cp -r "$SCRIPT_DIR/wechat-sec-bot/"* "$SECBOX_DIR/wechat-sec-bot/"
-    cp -r "$SCRIPT_DIR/offline-knowledge/"* "$SECBOX_DIR/offline-knowledge/"
-    cp -r "$SCRIPT_DIR/docs/"* "$SECBOX_DIR/docs/"
-    cp -r "$SCRIPT_DIR/config/"* "$SECBOX_DIR/config/"
-    cp "$SCRIPT_DIR/secbox" "$SECBOX_DIR/"
+    cp -r "$SCRIPT_DIR/scripts/"* "$SECBOX_DIR/scripts/" 2>/dev/null || warn "scripts 目录为空"
+    cp -r "$SCRIPT_DIR/scanner/"* "$SECBOX_DIR/scanner/" 2>/dev/null || warn "scanner 目录为空"
+    cp -r "$SCRIPT_DIR/wechat-sec-bot/"* "$SECBOX_DIR/wechat-sec-bot/" 2>/dev/null || warn "wechat-sec-bot 目录为空"
+    cp -r "$SCRIPT_DIR/offline-knowledge/"* "$SECBOX_DIR/offline-knowledge/" 2>/dev/null || warn "offline-knowledge 目录为空"
+    cp -r "$SCRIPT_DIR/docs/"* "$SECBOX_DIR/docs/" 2>/dev/null || warn "docs 目录为空"
+    cp -r "$SCRIPT_DIR/config/"* "$SECBOX_DIR/config/" 2>/dev/null || warn "config 目录为空"
+    cp -r "$SCRIPT_DIR/python/"* "$SECBOX_DIR/python/" 2>/dev/null || warn "python 目录为空"
+    cp "$SCRIPT_DIR/secbox" "$SECBOX_DIR/" 2>/dev/null || warn "secbox 脚本不存在"
     
-    chmod +x "$SECBOX_DIR/scripts/"*.sh
-    chmod +x "$SECBOX_DIR/secbox"
+    chmod +x "$SECBOX_DIR/scripts/"*.sh 2>/dev/null || true
+    chmod +x "$SECBOX_DIR/secbox" 2>/dev/null || true
     
     info "项目文件复制完成"
 }
@@ -76,7 +78,6 @@ install_security_tools() {
     )
     
     local network_available=1
-    
     timeout 5 git ls-remote --exit-code https://github.com/ 2>/dev/null || network_available=0
     
     if [ "$network_available" -eq 1 ]; then
@@ -113,12 +114,15 @@ install_node_modules() {
 setup_bashrc() {
     info "配置 bashrc..."
     
-    echo "" >> "$HOME/.bashrc"
-    echo "# Termux-SecBox 配置" >> "$HOME/.bashrc"
-    echo "export PATH=\"$SECBOX_DIR:\$PATH\"" >> "$HOME/.bashrc"
-    echo "alias secbox='$SECBOX_DIR/secbox'" >> "$HOME/.bashrc"
-    
-    info "bashrc 配置完成"
+    if ! grep -q "Termux-SecBox" "$HOME/.bashrc"; then
+        echo "" >> "$HOME/.bashrc"
+        echo "# Termux-SecBox 配置" >> "$HOME/.bashrc"
+        echo "export PATH=\"$SECBOX_DIR:\$PATH\"" >> "$HOME/.bashrc"
+        echo "alias secbox='$SECBOX_DIR/secbox'" >> "$HOME/.bashrc"
+        info "bashrc 配置完成"
+    else
+        warn "bashrc 已配置"
+    fi
 }
 
 main() {
@@ -149,33 +153,49 @@ main() {
     copy_files
     
     info "步骤1/5: 配置镜像源..."
-    bash "$SECBOX_DIR/scripts/mirror_fix.sh" <<EOF
+    if [ -f "$SECBOX_DIR/scripts/mirror_fix.sh" ]; then
+        bash "$SECBOX_DIR/scripts/mirror_fix.sh" <<EOF
 1
 EOF
+    else
+        warn "镜像源脚本不存在，跳过"
+    fi
     
     info "步骤2/5: 构建基础环境..."
-    bash "$SECBOX_DIR/scripts/env_build.sh" <<EOF
+    if [ -f "$SECBOX_DIR/scripts/env_build.sh" ]; then
+        bash "$SECBOX_DIR/scripts/env_build.sh" <<EOF
 y
 EOF
+    else
+        warn "环境构建脚本不存在，跳过"
+    fi
     
     info "步骤3/5: 配置代理..."
-    bash "$SECBOX_DIR/scripts/proxy_fix.sh" <<EOF
+    if [ -f "$SECBOX_DIR/scripts/proxy_fix.sh" ]; then
+        bash "$SECBOX_DIR/scripts/proxy_fix.sh" <<EOF
 1
 EOF
+    else
+        warn "代理配置脚本不存在，跳过"
+    fi
     
     info "步骤4/5: 安装安全工具..."
     install_security_tools
     install_node_modules
     
     info "步骤5/5: 配置内存优化..."
-    if [ "$mode" = "lite" ]; then
-        bash "$SECBOX_DIR/scripts/memory_opt.sh" <<EOF
+    if [ -f "$SECBOX_DIR/scripts/memory_opt.sh" ]; then
+        if [ "$mode" = "lite" ]; then
+            bash "$SECBOX_DIR/scripts/memory_opt.sh" <<EOF
 2
 EOF
-    else
-        bash "$SECBOX_DIR/scripts/memory_opt.sh" <<EOF
+        else
+            bash "$SECBOX_DIR/scripts/memory_opt.sh" <<EOF
 3
 EOF
+        fi
+    else
+        warn "内存优化脚本不存在，跳过"
     fi
     
     setup_bashrc
