@@ -27,6 +27,7 @@ show_help() {
     echo "  tools         查看已安装工具"
     echo "  mode          切换完整/精简模式"
     echo "  status        查看系统状态"
+    echo "  uninstall     一键卸载工具箱"
     echo "  help          显示帮助信息"
     echo ""
 }
@@ -398,6 +399,81 @@ show_status() {
     ifconfig 2>/dev/null | head -20 || ip addr | head -20 || echo "网络命令不可用"
 }
 
+run_uninstall() {
+    echo "========================================="
+    echo "      Termux-SecBox 一键卸载"
+    echo "========================================="
+    echo ""
+    echo "卸载模式:"
+    echo "  1. 软卸载 (推荐) - 仅删除项目文件和配置"
+    echo "     - 删除 $HOME/SecBox 目录"
+    echo "     - 清理 .bashrc 中的相关配置"
+    echo "     - 保留 Python/Node 环境和其他工具"
+    echo ""
+    echo "  2. 硬卸载 - 完全清理所有相关内容"
+    echo "     - 包含软卸载所有内容"
+    echo "     - 卸载安装的软件包 (python3, nodejs, git等)"
+    echo "     - 清理 npm/Python 模块和缓存"
+    echo "     - 恢复默认镜像源"
+    echo ""
+    read -p "请选择卸载模式 (1/2): " mode
+    
+    if [ "$mode" = "1" ]; then
+        echo ""
+        read -p "确认软卸载? (输入 yes 继续): " confirm
+        if [ "$confirm" != "yes" ]; then
+            info "卸载已取消"
+            return
+        fi
+        
+        info "开始软卸载..."
+        
+        info "删除项目目录..."
+        rm -rf "$HOME/SecBox"
+        
+        info "清理 .bashrc 配置..."
+        sed -i '/Termux-SecBox/d' "$HOME/.bashrc" 2>/dev/null || true
+        sed -i '/SECBOX_DIR/d' "$HOME/.bashrc" 2>/dev/null || true
+        sed -i '/secbox/d' "$HOME/.bashrc" 2>/dev/null || true
+        
+        info "软卸载完成!"
+        echo ""
+        info "建议运行 'source ~/.bashrc' 刷新配置"
+        info "如需重新安装: git clone https://github.com/a5155613/Termux-SecBox.git"
+    
+    elif [ "$mode" = "2" ]; then
+        echo ""
+        warn "⚠️  警告: 硬卸载将彻底清理所有相关内容！"
+        read -p "确认硬卸载? (输入 YES 继续): " confirm
+        if [ "$confirm" != "YES" ]; then
+            info "卸载已取消"
+            return
+        fi
+        
+        echo ""
+        read -p "最终确认，输入 YES 继续: " confirm2
+        if [ "$confirm2" != "YES" ]; then
+            info "卸载已取消"
+            return
+        fi
+        
+        info "开始硬卸载..."
+        if [ -f "$SECBOX_DIR/scripts/uninstall.sh" ]; then
+            bash "$SECBOX_DIR/scripts/uninstall.sh"
+        else
+            warn "卸载脚本不存在，执行软卸载..."
+            rm -rf "$HOME/SecBox"
+            sed -i '/Termux-SecBox/d' "$HOME/.bashrc" 2>/dev/null || true
+            sed -i '/SECBOX_DIR/d' "$HOME/.bashrc" 2>/dev/null || true
+            sed -i '/secbox/d' "$HOME/.bashrc" 2>/dev/null || true
+            info "卸载完成"
+        fi
+    
+    else
+        warn "无效选择"
+    fi
+}
+
 main() {
     if [ $# -eq 0 ]; then
         show_help
@@ -425,6 +501,9 @@ main() {
             ;;
         status)
             show_status
+            ;;
+        uninstall)
+            run_uninstall
             ;;
         help)
             show_help
