@@ -124,7 +124,7 @@ echo "185.199.108.153 assets-cdn.github.com" >> $PREFIX/etc/hosts
 
 **验证**:
 ```bash
-git clone https://github.com/yourusername/Termux-SecBox.git
+git clone https://github.com/a5155613/Termux-SecBox.git
 # 成功克隆
 ```
 

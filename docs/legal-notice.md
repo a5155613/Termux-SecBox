@@ -166,7 +166,7 @@
 
 **如果你发现本工具被用于非法活动，请立即联系我们**:
 
-- GitHub Issues: https://github.com/yourusername/Termux-SecBox/issues
+- GitHub Issues: https://github.com/a5155613/Termux-SecBox/issues
 - 邮件: security@example.com
 
 我们将采取以下措施:

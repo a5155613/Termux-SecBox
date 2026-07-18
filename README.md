@@ -2,10 +2,10 @@
 
 > 安卓离线安全渗透工具箱 - 让闲置旧手机变身随身渗透学习环境
 
-![GitHub Stars](https://img.shields.io/github/stars/yourusername/Termux-SecBox?style=flat-square)
-![GitHub Forks](https://img.shields.io/github/forks/yourusername/Termux-SecBox?style=flat-square)
-![GitHub Issues](https://img.shields.io/github/issues/yourusername/Termux-SecBox?style=flat-square)
-![GitHub License](https://img.shields.io/github/license/yourusername/Termux-SecBox?style=flat-square)
+![GitHub Stars](https://img.shields.io/github/stars/a5155613/Termux-SecBox?style=flat-square)
+![GitHub Forks](https://img.shields.io/github/forks/a5155613/Termux-SecBox?style=flat-square)
+![GitHub Issues](https://img.shields.io/github/issues/a5155613/Termux-SecBox?style=flat-square)
+![GitHub License](https://img.shields.io/github/license/a5155613/Termux-SecBox?style=flat-square)
 ![Python Version](https://img.shields.io/badge/python-3.8%2B-blue?style=flat-square)
 ![Node.js Version](https://img.shields.io/badge/node-18%2B-green?style=flat-square)
 
@@ -102,7 +102,7 @@ termux-setup-storage
 
 # 5. 克隆项目 (使用镜像加速)
 git config --global url."https://ghproxy.com/https://github.com/".insteadOf "https://github.com/"
-git clone https://github.com/yourusername/Termux-SecBox.git
+git clone https://github.com/a5155613/Termux-SecBox.git
 cd Termux-SecBox
 
 # 6. 一键安装
@@ -294,7 +294,7 @@ grep -n "SQL注入" offline-knowledge/dvwa-pikachu-notes/dvwa.md
 
 1. **Fork 项目**
    ```bash
-   git fork https://github.com/yourusername/Termux-SecBox.git
+   git fork https://github.com/a5155613/Termux-SecBox.git
    ```
 
 2. **创建分支**
@@ -334,7 +334,7 @@ grep -n "SQL注入" offline-knowledge/dvwa-pikachu-notes/dvwa.md
 
 ```bash
 # 克隆项目
-git clone https://github.com/yourusername/Termux-SecBox.git
+git clone https://github.com/a5155613/Termux-SecBox.git
 cd Termux-SecBox
 
 # 安装依赖
@@ -376,8 +376,8 @@ MIT License - 详见 [LICENSE](LICENSE)
 
 ## 📞 联系方式
 
-- GitHub Issues: [https://github.com/yourusername/Termux-SecBox/issues](https://github.com/yourusername/Termux-SecBox/issues)
-- 邮件: security@example.com
+- GitHub Issues: https://github.com/a5155613/Termux-SecBox/issues
+GitHub 问题: https://github.com/a5155613/Termux-SecBox/issues
 
 ---
 

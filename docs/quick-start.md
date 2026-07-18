@@ -28,7 +28,7 @@ termux-setup-storage
 ### 2.1 获取项目
 
 ```bash
-git clone https://github.com/yourusername/Termux-SecBox.git
+git clone https://github.com/a5155613/Termux-SecBox.git
 cd Termux-SecBox
 ```
 
@@ -214,6 +214,6 @@ bash scripts/uninstall.sh
 
 ## 九、相关链接
 
-- GitHub仓库: https://github.com/yourusername/Termux-SecBox
+- GitHub仓库: https://github.com/a5155613/Termux-SecBox
 - 官方文档: docs/
 - 排错手册: docs/TROUBLESHOOTING.md
