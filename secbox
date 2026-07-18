@@ -33,46 +33,118 @@ show_help() {
 
 run_scan() {
     info "启动渗透扫描模块..."
-    python "$SECBOX_DIR/scanner/main.py"
+    if [ -f "$SECBOX_DIR/scanner/main.py" ]; then
+        echo ""
+        echo "扫描类型:"
+        echo "  1. port      - 端口扫描"
+        echo "  2. host      - 主机存活扫描"
+        echo "  3. subdomain - 子域名扫描"
+        echo "  4. dir       - 目录扫描"
+        echo "  5. vuln      - 漏洞扫描"
+        echo "  6. all       - 全部扫描"
+        echo ""
+        read -p "请选择扫描类型 (1-6): " scan_choice
+        
+        case $scan_choice in
+            1)
+                read -p "请输入目标IP: " target
+                python "$SECBOX_DIR/scanner/main.py" -t "$target" -s port
+                ;;
+            2)
+                read -p "请输入网络地址 (如 192.168.1.0/24): " network
+                python "$SECBOX_DIR/scanner/main.py" -n "$network" -s host
+                ;;
+            3)
+                read -p "请输入目标域名: " domain
+                python "$SECBOX_DIR/scanner/main.py" -d "$domain" -s subdomain
+                ;;
+            4)
+                read -p "请输入目标URL: " url
+                python "$SECBOX_DIR/scanner/main.py" -u "$url" -s dir
+                ;;
+            5)
+                read -p "请输入目标URL: " url
+                python "$SECBOX_DIR/scanner/main.py" -u "$url" -s vuln
+                ;;
+            6)
+                read -p "请输入目标IP: " target
+                read -p "请输入目标URL: " url
+                python "$SECBOX_DIR/scanner/main.py" -t "$target" -u "$url" -s all
+                ;;
+            *)
+                warn "无效选择"
+                ;;
+        esac
+    else
+        warn "扫描模块不存在: $SECBOX_DIR/scanner/main.py"
+        warn "请确保项目已完整克隆"
+    fi
 }
 
 run_robot() {
     info "启动微信安全机器人..."
-    cd "$SECBOX_DIR/wechat-sec-bot" && node bot_core.js
+    if [ -f "$SECBOX_DIR/wechat-sec-bot/bot_core.js" ]; then
+        cd "$SECBOX_DIR/wechat-sec-bot" && node bot_core.js
+    else
+        warn "机器人模块不存在: $SECBOX_DIR/wechat-sec-bot/bot_core.js"
+        warn "请确保项目已完整克隆"
+    fi
 }
 
 run_calc() {
     info "启动网安计算器..."
-    python "$SECBOX_DIR/scanner/utils/encoding_utils.py"
-    python "$SECBOX_DIR/scanner/utils/network_utils.py"
+    if [ -f "$SECBOX_DIR/scanner/utils/encoding_utils.py" ]; then
+        python "$SECBOX_DIR/scanner/utils/encoding_utils.py"
+    else
+        warn "编码工具不存在: $SECBOX_DIR/scanner/utils/encoding_utils.py"
+    fi
+    if [ -f "$SECBOX_DIR/scanner/utils/network_utils.py" ]; then
+        python "$SECBOX_DIR/scanner/utils/network_utils.py"
+    else
+        warn "网络工具不存在: $SECBOX_DIR/scanner/utils/network_utils.py"
+    fi
 }
 
 run_quiz() {
     info "启动学习题库..."
-    python "$SECBOX_DIR/python/quiz.py"
+    if [ -f "$SECBOX_DIR/python/quiz.py" ]; then
+        python "$SECBOX_DIR/python/quiz.py"
+    else
+        warn "题库模块不存在: $SECBOX_DIR/python/quiz.py"
+        warn "请确保项目已完整克隆"
+    fi
 }
 
 show_tools() {
     info "已安装工具列表:"
-    ls -la "$SECBOX_DIR/tools/"
+    if [ -d "$SECBOX_DIR/tools/" ]; then
+        ls -la "$SECBOX_DIR/tools/"
+    else
+        warn "工具目录不存在: $SECBOX_DIR/tools/"
+        warn "请运行 install.sh 安装工具"
+    fi
 }
 
 switch_mode() {
     info "模式切换..."
-    bash "$SECBOX_DIR/scripts/memory_opt.sh"
+    if [ -f "$SECBOX_DIR/scripts/memory_opt.sh" ]; then
+        bash "$SECBOX_DIR/scripts/memory_opt.sh"
+    else
+        warn "内存优化脚本不存在: $SECBOX_DIR/scripts/memory_opt.sh"
+    fi
 }
 
 show_status() {
     info "系统状态:"
     echo ""
     echo "内存使用:"
-    free -m
+    free -m 2>/dev/null || echo "free 命令不可用"
     echo ""
     echo "CPU 使用:"
-    top -bn1 | head -20
+    top -bn1 | head -20 2>/dev/null || echo "top 命令不可用"
     echo ""
     echo "网络状态:"
-    ifconfig | head -20
+    ifconfig 2>/dev/null | head -20 || ip addr | head -20 || echo "网络命令不可用"
 }
 
 main() {
